@@ -1,0 +1,23 @@
+# Hasil build kernel (diunduh dari Releases)
+kit/out/
+
+# Berkas besar / sementara
+*.img
+!kit/extras/vbmeta_disabled.img
+*.tar
+*.tar.md5
+*.img.xz
+*.img.lz4
+*.apk
+*.log
+*.tmp
+*.bak
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/

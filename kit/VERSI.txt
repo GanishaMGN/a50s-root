@@ -1,0 +1,24 @@
+KIT ROOT A50s
+===============
+
+Dibuat        : 2026-12-01
+Perangkat uji : SM-A507FN (a50s), Android 11
+Firmware      : A507FNXXS7DWD1 (SW REV 7)
+Kernel        : 4.14.113-24260844 (source Samsung, clang 9.0.3 / r353983c)
+Magisk        : 31.1 (31100)
+Uji           : 2x reboot hangat + cold boot, root selalu aktif
+SELinux       : Enforcing
+Modul         : auto_root_rearm (opsional, penjaga misc)
+
+Hash SHA256
+-----------
+4bbc2aea8b68442eb7949fe10cb8c5a8fdff525bcdaf4266436e75ed0a942948  ready/Image_4.14.113-24260844
+0c69dd4a7ffa6bbbb728c3a444648ecf0ba927d02d5ea698d3fa863d529d33bd  ready/boot_4.14.113-24260844.img
+84800ac35b3223492a45767d1c9b4d90fa6b479f7c27d6d31ff40192fe01c198  initramfs/magisk-31100-a50s.cpio.gz
+ad744ee3ea4ddae8f085535df809757ba3f9af18e553b5bdde5c3a016ccdd8c7  config/a50s-4.14.113.config
+
+Catatan
+-------
+Kernel di folder ready/ adalah hasil build kit ini sendiri dan sudah diuji.
+Kalau membangun ulang dari source, hash Image bisa sedikit berbeda karena
+initramfs dikompres ulang, tetapi fungsi dan versi kernel tetap sama.
