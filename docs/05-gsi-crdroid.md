@@ -57,7 +57,17 @@ GSI **menghapus seluruh `/data`**. Backup dulu.
 | `backup.sh` | kecil | backup sebelum flashing |
 
 Sumber GSI: [naz664/crDroid_gsi](https://github.com/naz664/crDroid_gsi/releases)
-(rilis `v2025.03.08` atau lebih baru).
+(rilis `v2025.03.08`).
+
+Unduh langsung (klik, lalu ekstrak `.xz` dengan 7-Zip):
+
+| Varian | Tautan | SHA-256 (`.xz`) |
+|---|---|---|
+| `bgN` (GMS) | <https://github.com/naz664/crDroid_gsi/releases/download/v2025.03.08/crDroid-10.13-arm64_bgN-Unofficial.img.xz> | `66d8ab9a…54a7` |
+| `bvN` (vanilla) | <https://github.com/naz664/crDroid_gsi/releases/download/v2025.03.08/crDroid-10.13-arm64_bvN-Unofficial.img.xz> | `fe9681c7…1979` |
+
+Hash lengkap, ukuran, dan cara ekstrak ada di
+[`09-unduh-berkas.md`](09-unduh-berkas.md).
 
 > Pilih varian **`arm64_bvN`** atau **`arm64_bgN`** (A-only). Jangan `arm64_ab`
 > — A50s tidak memakai A/B.

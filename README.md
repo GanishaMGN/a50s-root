@@ -67,6 +67,7 @@ Diuji 2× reboot hangat berturut-turut + cold boot: root selalu aktif.
 | `docs/06-pemulihan.md` | Bootloop, Download Mode, balik ke stok |
 | `docs/07-alat.md` | Daftar tool + versi + tautan unduhan |
 | `docs/08-faq.md` | Pertanyaan umum dan jebakan |
+| `docs/09-unduh-berkas.md` | Unduh firmware stok + image GSI (tautan & SHA-256) |
 | `kit/` | Kit root: host PowerShell, skrip perangkat, build kernel |
 | `kit/ready/` | *(tidak di repo)* boot image siap pakai — ada di **Releases** |
 | `gsi/` | Skrip flashing GSI + backup |

@@ -99,15 +99,19 @@ dengan symlink ke `clang-9`.
 
 ## 4. Firmware & GSI
 
-| Berkas | Sumber |
-|---|---|
-| `A507FNXXS7DWD1` (AP/BL/CP/CSC) | SamFW, Frija, SamMobile |
-| `crDroid-10.13-arm64_bvN.img.xz` | <https://github.com/naz664/crDroid_gsi/releases> |
-| `crDroid-10.13-arm64_bgN.img.xz` | idem |
-| `twrp-3.5.2_a50s.tar` | Releases repo ini |
-| `multidisabler-samsung-3.2b5.zip` | repo ini (`gsi/`) |
+Berkas besar **tidak** ada di repo. Unduh dari sumber resmi:
+
+| Berkas | Ukuran | Sumber |
+|---|---|---|
+| Firmware `A507FNXXS7DWD1` (XID) | ± 4,45 GB | [Bifrost](https://github.com/zacharee/Bifrost/releases/latest) · [SamFW](https://samfw.com/firmware/SM-A507FN/XID/A507FNXXS7DWD1) |
+| `crDroid-10.13-arm64_bgN.img.xz` | 1,13 GB | [unduh langsung](https://github.com/naz664/crDroid_gsi/releases/download/v2025.03.08/crDroid-10.13-arm64_bgN-Unofficial.img.xz) |
+| `crDroid-10.13-arm64_bvN.img.xz` | 0,91 GB | [unduh langsung](https://github.com/naz664/crDroid_gsi/releases/download/v2025.03.08/crDroid-10.13-arm64_bvN-Unofficial.img.xz) |
+| `twrp-3.5.2_a50s.tar` | 45,7 MB | Releases repo ini |
+| `multidisabler-samsung-3.2b5.zip` | 4 KB | repo ini (`gsi/`) |
 
 Firmware harus untuk **SM-A507FN** dan **SW REV 7** (atau lebih baru).
+Langkah unduh, ekstrak, dan verifikasi SHA-256 ada di
+[`09-unduh-berkas.md`](09-unduh-berkas.md).
 
 ---
 

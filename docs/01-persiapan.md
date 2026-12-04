@@ -46,7 +46,7 @@ AP_A507FNXXS7DWD1_...   → 7 = SW REV
 | Odin | **3.14.1** | flash firmware/recovery di Windows | XDA / mirror tepercaya |
 | 7-Zip | 23+ | buka `.tar.md5`, `.lz4`, `.xz` | [7-zip.org](https://www.7-zip.org/) |
 | Magisk APK | **31.1** (31100) | patch recovery, modul | [GitHub Releases](https://github.com/topjohnwu/Magisk/releases) |
-| Firmware stok | `A507FNXXS7DWD1` | bahan patch + rollback | SamFW / Frija / SamMobile |
+| Firmware stok | `A507FNXXS7DWD1` | bahan patch + rollback | [Bifrost](https://github.com/zacharee/Bifrost/releases/latest) / [SamFW](https://samfw.com/firmware/SM-A507FN/XID/A507FNXXS7DWD1) |
 
 ### Untuk build kernel sendiri
 

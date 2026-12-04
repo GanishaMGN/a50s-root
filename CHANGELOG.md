@@ -17,6 +17,7 @@ Rilis pertama.
 - `gsi/post_gsi.sh` — cek pasca-boot (ROM, GMS, root, modul).
 - `gsi/multidisabler-samsung-3.2b5.zip` — disabler Samsung (oleh Ian Macdonald).
 - `tools/rescue-dexopt.ps1` — penyelamat dexopt macet.
+- `docs/09-unduh-berkas.md` — tautan unduh firmware stok + GSI, ukuran, dan SHA-256.
 - `tools/verify_gms.py` — cek GMS di image GSI.
 - Dokumentasi pemulihan 5 tingkat.
 
