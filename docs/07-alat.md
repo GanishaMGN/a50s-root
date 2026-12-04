@@ -105,7 +105,7 @@ dengan symlink ke `clang-9`.
 | `crDroid-10.13-arm64_bvN.img.xz` | <https://github.com/naz664/crDroid_gsi/releases> |
 | `crDroid-10.13-arm64_bgN.img.xz` | idem |
 | `twrp-3.5.2_a50s.tar` | Releases repo ini |
-| `multidisabler-samsung-3.2b5.zip` | XDA / mirror |
+| `multidisabler-samsung-3.2b5.zip` | repo ini (`gsi/`) |
 
 Firmware harus untuk **SM-A507FN** dan **SW REV 7** (atau lebih baru).
 

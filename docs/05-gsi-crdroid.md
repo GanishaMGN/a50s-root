@@ -47,10 +47,13 @@ GSI **menghapus seluruh `/data`**. Backup dulu.
 | Berkas | Ukuran | Catatan |
 |---|---|---|
 | `twrp-3.5.2_a50s.tar` | 45,7 MB | TWRP untuk A50s (di Releases) |
-| `multidisabler-samsung-3.2b5.zip` | kecil | cabut VaultKeeper/CASS dari manifest vendor |
+| `multidisabler-samsung-3.2b5.zip` | kecil | cabut VaultKeeper/CASS (ada di `gsi/`) |
 | `crDroid-10.13-arm64_bvN.img` | 2,68 GB | vanilla, tanpa GMS |
 | `crDroid-10.13-arm64_bgN.img` | 3,33 GB | **dengan GMS + Play Store** |
+| `flash_gsi.sh` | kecil | cek prasyarat + tulis TWRP (stage 1) |
 | `stage2_flash.sh` | kecil | skrip flashing di TWRP |
+| `stage3_bgN.sh` | kecil | flashing bgN + cek GMS |
+| `post_gsi.sh` | kecil | cek pasca-boot |
 | `backup.sh` | kecil | backup sebelum flashing |
 
 Sumber GSI: [naz664/crDroid_gsi](https://github.com/naz664/crDroid_gsi/releases)
@@ -117,11 +120,21 @@ su -c 'dd if=/sdcard/Download/vbmeta_disabled.img of=/dev/block/by-name/vbmeta b
 
 ## 5. Pasang TWRP
 
-Dari Android yang masih root:
+Dari Android yang masih root, pakai `flash_gsi.sh` (backup + tulis + verifikasi):
 
 ```powershell
-& $adb push .\twrp-3.5.2_a50s.tar .\gsi\ /data/local/tmp/
-# ekstrak dulu recovery.img dari tar (7-Zip)
+& $adb push .\gsi\flash_gsi.sh /data/local/tmp/
+& $adb push .\twrp\recovery.img /sdcard/twrp.img
+& $adb push .\gsi\multidisabler-samsung-3.2b5.zip /sdcard/multidisabler.zip
+& $adb shell "su -c 'sh /data/local/tmp/flash_gsi.sh check'"
+& $adb shell "su -c 'sh /data/local/tmp/flash_gsi.sh stage1'"
+```
+
+`stage1` mem-backup recovery lama, menulis TWRP, lalu memverifikasi SHA-256.
+
+**Manual:**
+
+```powershell
 & $adb push .\twrp\recovery.img /data/local/tmp/twrp.img
 & $adb shell "su -c 'dd if=/data/local/tmp/twrp.img of=/dev/block/by-name/recovery bs=4096'"
 & $adb shell "su -c sync"
@@ -147,7 +160,7 @@ Di TWRP:
    - Data
    - Cache
    - Vendor
-3. Flash `multidisabler-samsung-3.2b5.zip`
+3. Flash `gsi/multidisabler-samsung-3.2b5.zip`
    - mencabut VaultKeeper/CASS/proca/wsm dari manifest vendor
    - menghilangkan crash-loop VaultKeeper
 4. **Jangan** flash `Disable_Dm-Verity_ForceEncrypt.zip`
@@ -264,6 +277,7 @@ Harus `uid=0(root)`.
 | Play Services | sudah ada di `bgN` |
 | Aplikasi | pasang dari Play Store / Aurora Store |
 | Transfer file | `adb push` / `adb pull` / scrcpy (MTP tidak jalan) |
+| Cek pasca-boot | `adb shell "sh /data/local/tmp/post_gsi.sh"` |
 | Kamera | uji depan & belakang |
 | Telepon | uji sebelum operator mematikan 2G/3G |
 

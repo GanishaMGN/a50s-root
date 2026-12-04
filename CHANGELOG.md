@@ -13,6 +13,9 @@ Rilis pertama.
 - `kit/extras/AutoRootRearm.zip` — penjaga `misc` untuk root cold boot.
 - `kit/extras/vbmeta_disabled.img` — vbmeta flags `0x3` untuk GSI.
 - `gsi/` — skrip backup, flash system, patch vendor, format data.
+- `gsi/flash_gsi.sh` — cek prasyarat + tulis TWRP (stage 1) dengan verifikasi.
+- `gsi/post_gsi.sh` — cek pasca-boot (ROM, GMS, root, modul).
+- `gsi/multidisabler-samsung-3.2b5.zip` — disabler Samsung (oleh Ian Macdonald).
 - `tools/rescue-dexopt.ps1` — penyelamat dexopt macet.
 - `tools/verify_gms.py` — cek GMS di image GSI.
 - Dokumentasi pemulihan 5 tingkat.

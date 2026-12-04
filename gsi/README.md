@@ -30,9 +30,12 @@ Kalau butuh GMS, pilih `bgN`.
 ```
 gsi/
 ├── README.md
-├── backup.sh            backup sebelum flashing
-├── stage2_flash.sh      write / vendor / data (bvN & bgN)
-└── stage3_bgN.sh        write bgN + cek GMS
+├── backup.sh                       backup sebelum flashing
+├── flash_gsi.sh                    cek prasyarat + tulis TWRP (stage 1)
+├── stage2_flash.sh                 write / vendor / data (bvN & bgN)
+├── stage3_bgN.sh                   write bgN + cek GMS
+├── post_gsi.sh                     cek pasca-boot
+└── multidisabler-samsung-3.2b5.zip  cabut VaultKeeper/CASS
 ```
 
 Berkas besar tidak disimpan di repo:
@@ -42,7 +45,6 @@ Berkas besar tidak disimpan di repo:
 | `crDroid-10.13-arm64_bvN.img` | Releases `naz664/crDroid_gsi` |
 | `crDroid-10.13-arm64_bgN.img` | idem |
 | `twrp-3.5.2_a50s.tar` | Releases repo ini |
-| `multidisabler-samsung-3.2b5.zip` | XDA / mirror |
 
 ---
 
@@ -142,6 +144,21 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 
 ### 6.2 Pasang TWRP
 
+**Cara cepat — `flash_gsi.sh` (backup + tulis + verifikasi):**
+
+```powershell
+& $adb push .\gsi\flash_gsi.sh /data/local/tmp/
+& $adb push .\twrp\recovery.img /sdcard/twrp.img
+& $adb push .\gsi\multidisabler-samsung-3.2b5.zip /sdcard/multidisabler.zip
+& $adb shell "su -c 'sh /data/local/tmp/flash_gsi.sh check'"
+& $adb shell "su -c 'sh /data/local/tmp/flash_gsi.sh stage1'"
+```
+
+`stage1` mem-backup recovery lama ke `/sdcard/recovery_stock_<tanggal>.img`,
+menulis TWRP, lalu memverifikasi SHA-256.
+
+**Cara manual:**
+
 ```powershell
 & $adb push .\twrp\recovery.img /data/local/tmp/twrp.img
 & $adb shell "su -c 'dd if=/data/local/tmp/twrp.img of=/dev/block/by-name/recovery bs=4096'"
@@ -154,7 +171,7 @@ Masuk TWRP: **Volume Up + Power**.
 
 1. Wipe → Format Data → `yes`
 2. Advanced Wipe → System, Data, Cache, Vendor
-3. Flash `multidisabler-samsung-3.2b5.zip`
+3. Flash `gsi/multidisabler-samsung-3.2b5.zip`
 4. **Jangan** flash `Disable_Dm-Verity_ForceEncrypt.zip`
 
 ### 6.4 Kirim image
@@ -202,6 +219,16 @@ adb shell "sh /tmp/stage2_flash.sh data"
 ### 6.8 Reboot
 
 TWRP → Reboot → System. Boot pertama 5–20 menit.
+
+### 6.9 Cek pasca-boot
+
+```powershell
+& $adb push .\gsi\post_gsi.sh /data/local/tmp/
+& $adb shell "sh /data/local/tmp/post_gsi.sh"
+```
+
+Yang dicek: versi ROM, GMS/Play Store, root Magisk, modul, dan
+`sys.boot_completed`.
 
 ---
 
