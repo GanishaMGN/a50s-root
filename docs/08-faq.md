@@ -207,4 +207,12 @@ garansi. Jelaskan risikonya sebelum menyentuh perangkat orang lain.
 
 ---
 
+### Apakah ada cara flash ROM tanpa ADB/skrip?
+
+Ada. Unduh **ROM ZIP** dari Releases, taruh di `/sdcard`, lalu
+**Install** di TWRP. GApps sudah di dalamnya. Setelah flash, wajib
+**Wipe → Format Data**, lalu reboot. Panduan: `docs/10-rom-zip.md`.
+
+---
+
 Kembali ke: **[README](../README.md)**

@@ -42,6 +42,12 @@ GSI **menghapus seluruh `/data`**. Backup dulu.
 
 ---
 
+> **Cara paling mudah:** pakai ROM ZIP siap-flash —
+> [`10-rom-zip.md`](10-rom-zip.md). ZIP itu menulis system + vendor + vbmeta +
+> boot sekaligus, lengkap dengan GApps. Bagian di bawah ini adalah jalur
+> manual (hanya menulis `system`, cocok kalau ingin mempertahankan boot/root
+> yang sudah ada).
+
 ## 2. Berkas yang dibutuhkan
 
 | Berkas | Ukuran | Catatan |

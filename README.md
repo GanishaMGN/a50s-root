@@ -68,6 +68,7 @@ Diuji 2× reboot hangat berturut-turut + cold boot: root selalu aktif.
 | `docs/07-alat.md` | Daftar tool + versi + tautan unduhan |
 | `docs/08-faq.md` | Pertanyaan umum dan jebakan |
 | `docs/09-unduh-berkas.md` | Unduh firmware stok + image GSI (tautan & SHA-256) |
+| `docs/10-rom-zip.md` | ROM ZIP standar: flash di TWRP, GApps otomatis |
 | `kit/` | Kit root: host PowerShell, skrip perangkat, build kernel |
 | `kit/ready/` | *(tidak di repo)* boot image siap pakai — ada di **Releases** |
 | `gsi/` | Skrip flashing GSI + backup |
@@ -104,6 +105,17 @@ Kalau muncul `uid=0(root)` dan `4.14.113-24260844` — selesai.
 
 Ikuti `docs/04-root-permanen-kernel.md`. Butuh server Linux ±4 core,
 RAM 8 GB, disk 30 GB.
+
+---
+
+## Cara cepat: ROM ZIP (GApps otomatis)
+
+Sudah punya TWRP? Unduh `a50s-crDroid14-bgN-v1.1.0.zip` dari
+[Releases](https://github.com/GanishaMGN/a50s-root/releases), flash di TWRP,
+lalu **Wipe → Format Data → Reboot System**. Google Play Services + Play Store
+sudah di dalam ZIP — tidak perlu GApps terpisah.
+
+Panduan lengkap: [`docs/10-rom-zip.md`](docs/10-rom-zip.md).
 
 ---
 

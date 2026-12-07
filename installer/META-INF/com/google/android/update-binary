@@ -1,0 +1,202 @@
+#!/sbin/sh
+# ==========================================================================
+# a50s-crDroid14-bgN — pemasang ROM standar (flash di TWRP)
+#
+# Perangkat : Samsung Galaxy A50s (SM-A507FN / a50s)
+# Isi       : crDroid 10.13 arm64 bgN (Android 14) + GApps bawaan
+#             (Google Play Services + Play Store)
+#
+# Yang ditulis:
+#   1. system   <- image GSI bgN (3,33 GB), di-stream langsung dari ZIP
+#   2. vendor   <- matikan HAL Samsung (vaultkeeper/cass) yang tak dipakai GSI
+#   3. vbmeta   <- verity/verification dimatikan (flags 03000000)
+#   4. boot     <- boot Magisk 31.1 (root tetap aktif)
+#
+# Yang TIDAK dilakukan: format /data. Lakukan manual setelah flash:
+#   Wipe > Format Data > yes, lalu Reboot > System.
+#
+# Log: /tmp/rom_install.log
+# ==========================================================================
+
+OUTFD="$2"
+ZIPFILE="$3"
+[ -n "$OUTFD" ] || OUTFD=1
+case "$OUTFD" in
+    /*) UIFD="$OUTFD" ;;
+    *)  UIFD="/proc/self/fd/$OUTFD" ;;
+esac
+
+LOG=/tmp/rom_install.log
+: > "$LOG" 2>/dev/null
+
+ui_print() {
+    echo "ui_print $*" > "$UIFD" 2>/dev/null
+    echo "ui_print"     > "$UIFD" 2>/dev/null
+    echo "$*" >> "$LOG" 2>/dev/null
+}
+die() {
+    ui_print " "
+    ui_print "!! GAGAL: $*"
+    ui_print "Log: $LOG"
+    exit 1
+}
+blk() { ls -l /dev/block/by-name/"$1" 2>/dev/null | sed -n 's/.*-> \(.*\)/\1/p'; }
+mb()  { awk -v b="$1" 'BEGIN{printf "%.0f", b/1048576}'; }
+
+# ---- konstanta image (diverifikasi saat build) ---------------------------
+IMG_SIZE=3572166656
+IMG_SHA=0fc018c9eb0569e28659de4f4b9f4e107c8af9c42c257f07d0169e7ee069256e
+BOOT_SIZE=57671680
+BOOT_SHA=0c69dd4a7ffa6bbbb728c3a444648ecf0ba927d02d5ea698d3fa863d529d33bd
+
+# --------------------------------------------------------------------------
+ui_print "==========================================="
+ui_print " a50s crDroid 14 bgN + GApps"
+ui_print " Samsung Galaxy A50s (SM-A507FN)"
+ui_print "==========================================="
+ui_print " "
+
+[ -f "$ZIPFILE" ] || die "file ZIP tidak ditemukan"
+[ -x /sbin/unzip ] || [ -x /sbin/toybox ] || die "unzip TWRP tidak tersedia"
+
+# unzip versi TWRP harus mendukung -p (tulis ke stdout). Cek murah dulu
+# sebelum menulis 3,3 GB.
+unzip -p "$ZIPFILE" README.txt 2>/dev/null | head -c 64 | grep -q "a50s" \
+    || die "unzip TWRP tidak mendukung mode -p"
+
+# ---- cek perangkat -------------------------------------------------------
+DEV="$(getprop ro.product.device 2>/dev/null)"
+[ -n "$DEV" ] || DEV="$(getprop ro.build.product 2>/dev/null)"
+MODEL="$(getprop ro.product.model 2>/dev/null)"
+case "$DEV $MODEL" in
+    *a50s*|*A507FN*) : ;;
+    *) die "perangkat '$DEV / $MODEL' bukan a50s/SM-A507FN" ;;
+esac
+ui_print "- perangkat : $DEV ($MODEL)"
+
+# ---- partisi system ------------------------------------------------------
+SYS="$(blk system)"
+[ -n "$SYS" ] || die "partisi system tidak ditemukan di /dev/block/by-name"
+ui_print "- system    : $SYS"
+
+umount /system 2>/dev/null
+umount /system_root 2>/dev/null
+mount | grep -q " $SYS " && die "system masih ter-mount, reboot ke TWRP lagi"
+
+CAP_SECTORS="$(cat /sys/class/block/$(basename "$SYS")/size 2>/dev/null)"
+[ -n "$CAP_SECTORS" ] || die "ukuran partisi system tidak terbaca"
+CAP="$(awk -v s="$CAP_SECTORS" 'BEGIN{printf "%.0f", s*512}')"
+ui_print "- kapasitas : $(mb "$CAP") MB"
+ui_print "- image     : $(mb "$IMG_SIZE") MB"
+[ "$IMG_SIZE" -le "$CAP" ] || die "image lebih besar dari partisi system"
+
+# ---- 1/5 tulis system ----------------------------------------------------
+ui_print " "
+ui_print "== 1/5 Menulis system (3,3 GB) =="
+ui_print "   jangan cabut kabel, jangan matikan HP"
+(
+    unzip -p "$ZIPFILE" system.img.001
+    unzip -p "$ZIPFILE" system.img.002
+    unzip -p "$ZIPFILE" system.img.003
+    unzip -p "$ZIPFILE" system.img.004
+) | dd of="$SYS" bs=4194304 2>>"$LOG"
+sync
+ui_print "   tulis selesai"
+
+# ---- 2/5 verifikasi ------------------------------------------------------
+ui_print " "
+ui_print "== 2/5 Verifikasi system =="
+SEC="$(expr "$IMG_SIZE" / 4096)"
+ui_print "   membaca balik (3,3 GB)..."
+GOT="$(dd if="$SYS" bs=4096 count="$SEC" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+ui_print "   sumber : $IMG_SHA"
+ui_print "   di HP  : $GOT"
+[ "$GOT" = "$IMG_SHA" ] || die "SHA-256 system TIDAK cocok - flash ulang"
+
+MAGIC="$(dd if="$SYS" bs=1 skip=1080 count=4 2>/dev/null | od -An -tx1 | tr -d ' \n')"
+ui_print "   ext4 magic: $MAGIC"
+[ "$MAGIC" = "53ef0100" ] || die "superblock ext4 tidak valid"
+ui_print "   system OK + GApps (bgN) terpasang"
+
+# ---- 3/5 vendor ----------------------------------------------------------
+patch_vendor() {
+    BAK=/tmp/vendor-backup
+    mkdir -p "$BAK"
+    for f in /vendor/etc/init/vaultkeeper_common.rc /vendor/etc/init/cass.rc \
+             /vendor/etc/init/pa_daemon_teegris.rc /vendor/etc/vintf/manifest.xml; do
+        [ -f "$f" ] && cp -f "$f" "$BAK/$(echo "$f" | tr '/' '_')"
+    done
+
+    for f in /vendor/etc/init/vaultkeeper*.rc /vendor/etc/init/cass*.rc; do
+        [ -f "$f" ] || continue
+        grep -q "^#disabled-by-gsi" "$f" && continue
+        printf '#disabled-by-gsi\n' >> "$f"
+        sed -i 's/^\([^#]\)/#\1/' "$f"
+    done
+
+    for f in /vendor/etc/init/pa_daemon*.rc; do
+        [ -f "$f" ] || continue
+        grep -q "^#disabled-by-gsi" "$f" && continue
+        printf '#disabled-by-gsi\n' >> "$f"
+        sed -i 's/^\([^#]\)/#\1/' "$f"
+    done
+    sync
+}
+
+ui_print " "
+ui_print "== 3/5 Patch vendor =="
+VEN="$(blk vendor)"
+if [ -z "$VEN" ]; then
+    ui_print "   vendor tidak ditemukan - dilewati"
+else
+    if mount | grep -q " /vendor "; then
+        mount -o remount,rw /vendor 2>/dev/null
+    else
+        mount -o rw "$VEN" /vendor 2>/dev/null
+    fi
+    if mount | grep -q " /vendor "; then
+        patch_vendor
+        ui_print "   HAL Samsung dimatikan"
+    else
+        ui_print "   PERINGATAN: vendor gagal di-mount - dilewati"
+    fi
+fi
+
+# ---- 4/5 vbmeta ----------------------------------------------------------
+ui_print " "
+ui_print "== 4/5 vbmeta =="
+VB="$(blk vbmeta)"
+if [ -n "$VB" ]; then
+    unzip -p "$ZIPFILE" vbmeta.img 2>>"$LOG" | dd of="$VB" bs=4096 2>>"$LOG"
+    sync
+    ui_print "   verity/verification dimatikan"
+else
+    ui_print "   partisi vbmeta tidak ditemukan - dilewati"
+fi
+
+# ---- 5/5 boot ------------------------------------------------------------
+ui_print " "
+ui_print "== 5/5 Boot Magisk =="
+BOOT="$(blk boot)"
+if [ -n "$BOOT" ]; then
+    unzip -p "$ZIPFILE" boot.img 2>>"$LOG" | dd of="$BOOT" bs=4096 2>>"$LOG"
+    sync
+    SECB="$(expr "$BOOT_SIZE" / 4096)"
+    GOTB="$(dd if="$BOOT" bs=4096 count="$SECB" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+    [ "$GOTB" = "$BOOT_SHA" ] || die "SHA-256 boot tidak cocok"
+    ui_print "   boot Magisk OK (root tetap aktif)"
+else
+    ui_print "   partisi boot tidak ditemukan - dilewati"
+fi
+
+# ---- selesai -------------------------------------------------------------
+ui_print " "
+ui_print "=============== SELESAI ==============="
+ui_print "WAJIB dilakukan sekarang:"
+ui_print "  1. Wipe > Format Data > ketik yes"
+ui_print "  2. Reboot > System"
+ui_print " "
+ui_print "Boot pertama 5-20 menit. Buka Play Store"
+ui_print "untuk login Google, lalu pasang aplikasi."
+ui_print "Log lengkap: $LOG"
+exit 0

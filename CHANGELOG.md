@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.1.0 — 2026-12-07
+
+### Ditambahkan
+
+- **ROM ZIP standar** `a50s-crDroid14-bgN-v1.1.0.zip` — flash di TWRP seperti
+  ROM ponsel biasa. Isi: GSI `bgN` (GApps otomatis), boot Magisk, vbmeta
+  disabled. Masuk GitHub Releases.
+- `installer/` — pemasang TWRP: tulis system (streaming 4 bagian), verifikasi
+  SHA-256, patch vendor, tulis vbmeta + boot.
+- `kit/host/build_rom_zip.ps1` — pembuat ZIP (cek hash, pecah 1 GiB, deflate
+  tanpa ZIP64, uji arsip).
+- `docs/10-rom-zip.md` — panduan flash ROM ZIP + cara build ulang.
+- `.gitignore` — folder `dist/` (hasil build, masuk Releases).
+
 ## v1.0.0 — 2026-12-03
 
 Rilis pertama.

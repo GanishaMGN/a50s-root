@@ -3,6 +3,11 @@
 Folder ini berisi skrip dan catatan untuk memasang **crDroid 10.13 GSI**
 (Android 14) di SM-A507FN. Ini bagian opsional — root tidak membutuhkannya.
 
+> **Cara standar (disarankan):** flash ROM ZIP di TWRP —
+> [`docs/10-rom-zip.md`](../docs/10-rom-zip.md). ZIP itu sudah membawa GApps,
+> boot Magisk, dan vbmeta. Folder `gsi/` ini adalah jalur manual untuk yang
+> ingin memasang hanya `system` dan mempertahankan boot yang ada.
+
 ---
 
 ## 1. Ringkasan

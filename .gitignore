@@ -1,6 +1,9 @@
 # Hasil build kernel (diunduh dari Releases)
 kit/out/
 
+# Hasil build ROM ZIP (masuk Releases, bukan git)
+dist/
+
 # Berkas besar / sementara
 *.img
 !kit/extras/vbmeta_disabled.img

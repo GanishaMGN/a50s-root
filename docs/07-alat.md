@@ -129,6 +129,7 @@ Dari halaman **Releases**:
 | `boot_4.14.113-24260844.img` | 57.671.680 B | `0c69dd4a7ffa6bbbb728c3a444648ecf0ba927d02d5ea698d3fa863d529d33bd` |
 | `Image_4.14.113-24260844` | 29.177.868 B | `4bbc2aea8b68442eb7949fe10cb8c5a8fdff525bcdaf4266436e75ed0a942948` |
 | `twrp-3.5.2_a50s.tar` | 45,7 MB | lihat `SHA256SUMS` di release |
+| `a50s-crDroid14-bgN-v1.1.0.zip` | 1,22 GB | `63023ae952f426f690159bacc6dd2441fa8a44bceec85419e424f484e255b1ad` |
 
 ---
 
